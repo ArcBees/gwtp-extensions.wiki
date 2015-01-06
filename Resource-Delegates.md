@@ -78,6 +78,8 @@ class MyClass {
 
 Note that you must call `withCallback()` or `withoutCallback()` to get access to the resource methods.
 
+Additionally, you can pass a `DelegatingDispatchRequest` object to `withDelegatingDispatchRequest()` to get a reference of the underlying dispatch request. This may be useful if you make a long running call and may want to cancel it before it completes.
+
 ## Write unit tests
 _TODO_
 
