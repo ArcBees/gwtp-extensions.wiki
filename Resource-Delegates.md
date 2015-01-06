@@ -52,6 +52,31 @@ interface CarResource {
 ```
 
 ### Use resources
+If you want to call a resource method that returns something else than a `RestAction<?>` or a sub-resource, then you must use the following syntax. Note that this syntax is fully compatible with `RestAction<?>` and sub-resource. It is also easier to unit test, so you are encouraged to use it in all cases.
+
+Basically the difference with vanilla Rest-Dispatch is that you won't inject both your resource and `DispatchRest`. Instead, you will inject a `ResourceDelegate<R>` where **R** is your resource type. Then, through a fluent interface, you will pass a callback and call your end-point. ie:
+
+```java
+class MyClass {
+    @Inject
+    ResourceDelegate<CarsResource> carsDelegate;
+
+    void loadCar(long carId) {
+        carsDelegate
+               .withCallback(new AsyncCallback<Car>() {
+                    @Override
+                    public void onSuccess(Car car) { /* snip */ }
+
+                    @Override
+                    public void onFailure(Throwable throwable) { /* snip */ }
+                })
+                .car(carId)
+                .get();
+    }
+}
+```
+
+Note that you must call `withCallback()` or `withoutCallback()` to get access to the resource methods.
 
 ## Write unit tests
 _TODO_
