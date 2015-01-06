@@ -84,4 +84,4 @@ Additionally, you can pass a `DelegatingDispatchRequest` object to `withDelegati
 _TODO_
 
 ## Gotchas
-_TODO_
+So you may wonder why this is not included in the core of Rest-Dispatch. The reason is that by using the delegates, _the type safety of your callback can no longer be verified at compile-time_. For example, if your end-point returns a `Car` and your callback expects a `Wheel`, you won't know there's something wrong until this code is executed at runtime. This problem can be leveraged by consistently writing unit tests that covers your dispatch calls (which we encourage you to write anyways). So that's why we felt this was a potential source of errors for some users and made this feature and extension instead. But rest assured, we use this in many internal projects and, by having a good unit test coverage, this has never caused us issues.
