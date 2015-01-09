@@ -178,10 +178,6 @@ interface CarResource {
     // You can return any concrete class, as long as they are serializable:
     @GET
     Car get();
-
-    // Even void works:
-    @DELETE
-    void delete();
 }
 ```
 
