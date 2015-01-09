@@ -164,7 +164,53 @@ So then, when the actual method is called, the callback will also be called with
 You can test a failure with a pretty similar syntax. Instead of `.and().succeed().withResult(...)` you can just write `and().fail().withThrowable(...)`.
 
 ### Nested resources
-TODO
+Sometimes you have nested resources, let's assume we have the following code.
+
+```java
+@Path("/cars")
+interface CarsResource {
+    // You can use sub-resources:
+    @Path("/{car-id}")
+    CarResource car(@PathParam("car-id") long id);
+
+     // You can return primitive or boxed types:
+    @GET
+    @Path("/count")
+    int count();
+
+    // You can return collections of concrete classes:
+    @GET
+    List<Car> allCars();
+
+    // You can mix with methods that return RestAction<?>
+    RestAction<Void> create(Car car);
+}
+
+interface CarResource {
+    // You can return any concrete class, as long as they are serializable:
+    @GET
+    Car get();
+
+    // Even void works:
+    @DELETE
+    void delete();
+}
+```
+
+So in order to get stub the callback result of the `get()` method, you first have to stub the `CarResource car(@PathParam("car-id") long id)` method to return the correct `ResourceDelegate`. Here's an example of how to do it:
+
+```java
+CarsResource  carsResource = ...; // injected
+Car someCar = ...;
+
+given(carsResource.car(carDto.getId())).willReturn(<b>carResource</b>);
+
+givenDelegate(carsDelegate).useResource(<b>carsResource</b>)
+    .and().succeed()
+    .when(<b>carResource</b>).get();
+```
+
+Notice that we first mock the `.car(long id)` method to return the sub-resource, and then we use setup the `ResourceDelegate`, to use the parent resource and to match the call on the sub-resource.
 
 ## Gotchas
 So you may wonder why this is not included in the core of Rest-Dispatch. The reason is that by using the delegates, _the type safety of your callback can no longer be verified at compile-time_. For example, if your end-point returns a `Car` and your callback expects a `Wheel`, you won't know there's something wrong until this code is executed at runtime. This problem can be leveraged by consistently writing unit tests that covers your dispatch calls (which we encourage you to write anyways). So that's why we felt this was a potential source of errors for some users and made this feature an extension. But rest assured, we use this in many internal projects and, by having a good unit test coverage, this has never caused us issues.
