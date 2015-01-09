@@ -99,7 +99,9 @@ class MyClass {
     Logger logger;
 
     @Inject
-    MyClass(ResourceDelegate<CarsResource> carsResourceDelegate, Collaborator collaborator, Logger logger) {
+    MyClass(ResourceDelegate<CarsResource> carsResourceDelegate,
+            Collaborator collaborator,
+            Logger logger) {
         this.carsResourceDelegate = carsResourceDelegate;
         this.collaborator = collaborator;
         this.logger = logger;
