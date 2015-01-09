@@ -87,7 +87,7 @@ If you want to test a call or a return value of a call made to a `ResourceDelega
 * Call with callback
 * Call with no callback
 
-Here's a short example of a test written using JUnit and Mockito. Let's now assume we have the following code.
+Here's a short example of a test written using JUnit and [Jukito](https://github.com/ArcBees/Jukito). If you don't use Jukito, everything that is annotated with `@Inject` in test code is a Mockito Mock. Let's now assume we have the following code.
 
 ```java
 class MyClass {
@@ -169,22 +169,23 @@ Sometimes you have nested resources, let's assume we have the following code.
 ```java
 @Path("/cars")
 interface CarsResource {
-    // You can use sub-resources:
     @Path("/{car-id}")
     CarResource car(@PathParam("car-id") long id);
 }
 
 interface CarResource {
-    // You can return any concrete class, as long as they are serializable:
     @GET
     Car get();
 }
 ```
 
-So in order to get stub the callback result of the `get()` method, you first have to stub the `CarResource car(@PathParam("car-id") long id)` method to return the correct `ResourceDelegate`. Here's an example of how to do it:
+So in order to stub the callback result of the `get()` method, you first have to stub the `CarResource car(@PathParam("car-id") long id)` method to return the correct `ResourceDelegate`. Here's an example of how to do it:
 
 ```java
-CarsResource  carsResource = ...; // injected
+@Inject
+CarsResource  carsResource;
+...
+
 Car someCar = ...;
 
 given(carsResource.car(carDto.getId())).willReturn(<b>carResource</b>);
