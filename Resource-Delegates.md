@@ -172,18 +172,6 @@ interface CarsResource {
     // You can use sub-resources:
     @Path("/{car-id}")
     CarResource car(@PathParam("car-id") long id);
-
-     // You can return primitive or boxed types:
-    @GET
-    @Path("/count")
-    int count();
-
-    // You can return collections of concrete classes:
-    @GET
-    List<Car> allCars();
-
-    // You can mix with methods that return RestAction<?>
-    RestAction<Void> create(Car car);
 }
 
 interface CarResource {
