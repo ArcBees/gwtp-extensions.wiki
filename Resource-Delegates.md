@@ -81,7 +81,90 @@ Note that you must call `withCallback()` or `withoutCallback()` to get access to
 Additionally, you can pass a `DelegatingDispatchRequest` object to `withDelegatingDispatchRequest()` to get a reference of the underlying dispatch request. This may be useful if you make a long running call and may want to cancel it before it completes.
 
 ## Write unit tests
-_TODO_
+If you want to test a call or a return value of a call made to a `ResourceDelegate<R>`, you can use the utility test methods now available. You have to import `DelegateTestUtils` and all takes places in the static method `givenDelegate(...)`. With this set of methods, you can simulate multiple things on your ResourceDelegate:
+* Successful call
+* Failing call
+* Call with callback
+* Call with no callback
+
+Here's a short example of a test written using JUnit and Mockito. Let's now assume we have the following code.
+
+```java
+class MyClass {
+    @Inject
+    ResourceDelegate<CarsResource> carsDelegate;
+    @Inject
+    Collaborator collaborator;
+    @Inject
+    Logger logger;
+
+    @Inject
+    MyClass(ResourceDelegate<CarsResource> carsResourceDelegate, Collaborator collaborator, Logger logger) {
+        this.carsResourceDelegate = carsResourceDelegate;
+        this.collaborator = collaborator;
+        this.logger = logger;
+    }
+
+    void loadCar(long carId) {
+        carsDelegate
+               .withCallback(new AsyncCallback<Car>() {
+                    @Override
+                    public void onSuccess(Car car) {
+                        collaborator.notify(car.getId());
+                    }
+
+                    @Override
+                    public void onFailure(Throwable throwable) {
+                        logger.log(throwable);
+                    }
+                })
+                .car(carId)
+                .get();
+    }
+}
+```
+
+And now we want to write a test that checks that the collaborator is notified when the car is fetched.
+
+```java
+@RunWith(JukitoRunner.class)
+public class MyClassTest {
+    @Inject
+    MyClass sut;
+    @Inject
+    ResourceDelegate<CarsResource> carsResourceDelegate;
+    @Inject
+    Collaborator collaborator;
+    @Inject
+    Logger logger;
+
+    @Test
+    void notifyCollaborator_whenCarIsLoadedSuccessfully() {
+        // given
+        long carId = 1337L
+        Car expectedCar = new Car(carId);
+
+        givenDelegate(carsResourceDelegate).useResource(CarsResource.class)
+            .and().succeed().withResult(expectedCar)
+            .when().get(carId);
+
+        // when
+        sut.load(carId);
+
+        // then
+        verify(collaborator).notify(carId);
+    }
+}
+```
+
+At first we have to setup the fake `ResourceDelegate` to use a resource by calling `useResource`. You can either use the class reference of the resource interface, or an instance of the interface. Then you can stub the result of the callback using `.succeed().withResult()`. If your method doesn't return any value, you can omit the `.withResult()` part. And then we match the result of the callback with a specific method call with `.when().methodCalled()`.
+
+So then, when the actual method is called, the callback will also be called with whatever you've setup. So then you can test the actual behavior of the callback easily.
+
+You can test a failure with a pretty similar syntax. Instead of `.and().succeed().withResult(...)` you can just write `and().fail().withThrowable(...)`.
+
+### Nested resources
+TODO
 
 ## Gotchas
 So you may wonder why this is not included in the core of Rest-Dispatch. The reason is that by using the delegates, _the type safety of your callback can no longer be verified at compile-time_. For example, if your end-point returns a `Car` and your callback expects a `Wheel`, you won't know there's something wrong until this code is executed at runtime. This problem can be leveraged by consistently writing unit tests that covers your dispatch calls (which we encourage you to write anyways). So that's why we felt this was a potential source of errors for some users and made this feature an extension. But rest assured, we use this in many internal projects and, by having a good unit test coverage, this has never caused us issues.
