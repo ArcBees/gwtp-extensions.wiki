@@ -139,7 +139,7 @@ public class MyClassTest {
     Logger logger;
 
     @Test
-    void notifyCollaborator_whenCarIsLoadedSuccessfully() {
+    public void notifyCollaborator_whenCarIsLoadedSuccessfully() {
         // given
         long carId = 1337L
         Car expectedCar = new Car(carId);
