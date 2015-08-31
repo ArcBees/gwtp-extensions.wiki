@@ -186,15 +186,16 @@ So in order to stub the callback result of the `get()` method, you first have to
 ```java
 @Inject
 CarsResource  carsResource;
-...
+
+// ...
 
 Car someCar = ...;
 
-given(carsResource.car(carDto.getId())).willReturn(<b>carResource</b>);
+given(carsResource.car(carDto.getId())).willReturn(carResource);
 
-givenDelegate(carsDelegate).useResource(<b>carsResource</b>)
+givenDelegate(carsDelegate).useResource(carsResource)
     .and().succeed()
-    .when(<b>carResource</b>).get();
+    .when(carResource).get();
 ```
 
 Notice that we first mock the `.car(long id)` method to return the sub-resource, and then we use setup the `ResourceDelegate`, to use the parent resource and to match the call on the sub-resource.
